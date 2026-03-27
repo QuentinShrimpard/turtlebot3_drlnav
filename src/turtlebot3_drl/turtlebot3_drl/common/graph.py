@@ -7,10 +7,10 @@ from turtlebot3_drl.drl_environment.reward import SUCCESS
 from .settings import GRAPH_DRAW_INTERVAL, GRAPH_AVERAGE_REWARD
 from matplotlib.ticker import MaxNLocator
 
-matplotlib.use('TkAgg')
+matplotlib.use('Agg')
 class Graph():
     def __init__(self):
-        plt.show()
+        # plt.show()
 
         self.session_dir = ""
         self.legend_labels = ['Unknown', 'Success', 'Collision Wall', 'Collision Dynamic', 'Timeout', 'Tumble']
@@ -92,8 +92,8 @@ class Graph():
             y = np.array(averages)
             self.ax[1][1].plot(xaxis, y)
 
-        plt.draw()
-        plt.pause(0.2)
+        # plt.draw()
+        # plt.pause(0.2)
         plt.savefig(os.path.join(self.session_dir, "_figure.png"))
 
     def get_success_count(self):

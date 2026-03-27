@@ -3,11 +3,11 @@
 # ===================================================================== #
 
 ENABLE_BACKWARD          = False    # Enable backward movement of the robot
-ENABLE_STACKING          = False    # Enable processing multiple consecutive scan frames at every observation step
+ENABLE_STACKING          = True    # Enable processing multiple consecutive scan frames at every observation step
 ENABLE_VISUAL            = False    # Meant to be used only during evaluation/testing phase
 ENABLE_TRUE_RANDOM_GOALS = False    # If false, goals are selected semi-randomly from a list of known valid goal positions
-ENABLE_DYNAMIC_GOALS     = False    # If true, goal difficulty (distance) is adapted according to current success rate
-MODEL_STORE_INTERVAL     = 100      # Store the model weights every N episodes
+ENABLE_DYNAMIC_GOALS     = True    # If true, goal difficulty (distance) is adapted according to current success rate
+MODEL_STORE_INTERVAL     = 500    # Store the model weights every N episodes
 GRAPH_DRAW_INTERVAL      = 10       # Draw the graph every N episodes (drawing too often will slow down training)
 GRAPH_AVERAGE_REWARD     = 10       # Average the reward graph over every N episodes
 
@@ -18,13 +18,13 @@ GRAPH_AVERAGE_REWARD     = 10       # Average the reward graph over every N epis
 
 # --- SIMULATION ENVIRONMENT SETTINGS ---
 REWARD_FUNCTION = "A"           # Defined in reward.py
-EPISODE_TIMEOUT_SECONDS = 50    # Number of seconds after which episode timeout occurs
+EPISODE_TIMEOUT_SECONDS = 150    # Number of seconds after which episode timeout occurs
 
 TOPIC_SCAN = 'scan'
 TOPIC_VELO = 'cmd_vel'
 TOPIC_ODOM = 'odom'
 
-EPISODE_TIMEOUT_SECONDS     = 50    # Number of seconds after which episode timeout occurs
+EPISODE_TIMEOUT_SECONDS     = 150    # Number of seconds after which episode timeout occurs
 ARENA_LENGTH                = 4.2   # meters
 ARENA_WIDTH                 = 4.2   # meters
 SPEED_LINEAR_MAX            = 0.22  # m/s
@@ -71,19 +71,32 @@ ACTION_SIZE     = 2         # Not used for DQN, see DQN_ACTION_SIZE
 HIDDEN_SIZE     = 512       # Number of neurons in hidden layers
 
 BATCH_SIZE      = 128       # Number of samples per training batch
-BUFFER_SIZE     = 1000000   # Number of samples stored in replay buffer before FIFO
+BUFFER_SIZE     = 250000   # Number of samples stored in replay buffer before FIFO AVANT CETAIT 1000000 mais j'ai baissé pour que ça aille + vite
 DISCOUNT_FACTOR = 0.99
 LEARNING_RATE   = 0.003
 TAU             = 0.003
 
-OBSERVE_STEPS   = 25000     # At training start random actions are taken for N steps for better exploration
-STEP_TIME       = 0.01      # Delay between steps, can be set to 0
+OBSERVE_STEPS   = 5000     # At training start random actions are taken for N steps for better exploration
+STEP_TIME       = 0.0      # Delay between steps, can be set to 0 AVANT 0.01
 EPSILON_DECAY   = 0.9995    # Epsilon decay per step
 EPSILON_MINIMUM = 0.05
 
 # DQN parameters
 DQN_ACTION_SIZE = 5
-TARGET_UPDATE_FREQUENCY = 1000
+TARGET_UPDATE_FREQUENCY = 1000 #peut etre 
+
+#D2CBRL parameters
+D2CBRL_P_CBR = 0.25
+D2CBRL_MIN_TRUST = 0.5
+D2CBRL_MAX_CASE_DIST = 5.0
+D2CBRL_NEG_MIN_BADNESS = 0.5
+D2CBRL_NEG_WINDOW_SIZE = 30
+D2CBRL_NEG_MAX_BADNESS = 1.0
+D2CBRL_WINDOW_SIZE = 300
+D2CBRL_WINDOW_STRIDE = 50
+D2CBRL_MIN_WINDOWS = 5
+D2CBRL_WIN_DELTA = 1.0
+D2CBRL_WIN_ABS_FLOOR = -2000.0
 
 # DDPG parameters
 

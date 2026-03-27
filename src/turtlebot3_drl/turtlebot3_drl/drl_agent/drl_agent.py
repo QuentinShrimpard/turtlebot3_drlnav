@@ -22,7 +22,8 @@ import sys
 import time
 import numpy as np
 
-from ..common.settings import ENABLE_VISUAL, ENABLE_STACKING, OBSERVE_STEPS, MODEL_STORE_INTERVAL, GRAPH_DRAW_INTERVAL
+from ..common.settings import ENABLE_VISUAL, ENABLE_STACKING, OBSERVE_STEPS, MODEL_STORE_INTERVAL, GRAPH_DRAW_INTERVAL, EPISODE_TIMEOUT_SECONDS
+print(f"VISUAL: {ENABLE_VISUAL}, STACKING: {ENABLE_STACKING}, OBSERVE_STEPS: {OBSERVE_STEPS}, MODEL_STORE_INTERVAL: {MODEL_STORE_INTERVAL}, GRAPH_DRAW_INTERVAL: {GRAPH_DRAW_INTERVAL}, EPISODE_TIMEOUT_SECONDS: {EPISODE_TIMEOUT_SECONDS}")
 
 from ..common.storagemanager import StorageManager
 from ..common.graph import Graph
@@ -34,6 +35,7 @@ from ..common import utilities as util
 from .dqn import DQN
 from .ddpg import DDPG
 from .td3 import TD3
+from .d2cbrl import D2CBRL_DQN # nouvo
 
 from turtlebot3_msgs.srv import DrlStep, Goal
 from std_srvs.srv import Empty
@@ -65,6 +67,8 @@ class DrlAgent(Node):
             self.model = DDPG(self.device, self.sim_speed)
         elif self.algorithm == 'td3':
             self.model = TD3(self.device, self.sim_speed)
+        elif self.algorithm == 'd2cbrl': #nouvo
+            self.model = D2CBRL_DQN(self.device, self.sim_speed)
         else:
             quit("\033[1m" + "\033[93m" + f"invalid algorithm specified ({self.algorithm}), choose one of: dqn, ddpg, td3" + "\033[0m}")
 
@@ -133,7 +137,7 @@ class DrlAgent(Node):
                     action = self.model.get_action(state, self.training, step, ENABLE_VISUAL)
 
                 action_current = action
-                if self.algorithm == 'dqn':
+                if self.algorithm == 'dqn' or self.algorithm == 'd2cbrl': #nouvo
                     action_current = self.model.possible_actions[action]
 
                 # Take a step
@@ -147,6 +151,9 @@ class DrlAgent(Node):
                     for depth in range(self.model.stack_depth):
                         start = self.model.state_size * (self.model.frame_skip - 1) + (self.model.state_size * self.model.frame_skip * depth)
                         next_state += frame_buffer[start : start + self.model.state_size]
+                
+                if hasattr(self.model, 'on_step_end') and self.training: #nouvo
+                    self.model.on_step_end(state, action, reward)
 
                 # Train
                 if self.training == True:
@@ -170,6 +177,12 @@ class DrlAgent(Node):
             self.finish_episode(step, duration, outcome, distance_traveled, reward_sum, loss_critic, loss_actor)
 
     def finish_episode(self, step, eps_duration, outcome, dist_traveled, reward_sum, loss_critic, lost_actor):
+            if hasattr(self.model, 'window_tick_step') and self.training: #nouvo
+                self.model.window_tick_step(step)
+            
+            if hasattr(self.model, 'episode_end_update') and self.training: #nouvo
+                self.model.episode_end_update(outcome == util.SUCCESS, reward_sum)
+                
             if self.total_steps < self.observe_steps:
                 print(f"Observe phase: {self.total_steps}/{self.observe_steps} steps")
                 return

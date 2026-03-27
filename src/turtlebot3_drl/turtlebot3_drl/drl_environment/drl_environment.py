@@ -176,7 +176,7 @@ class DRLEnvironment(Node):
             return
         episode_time = self.episode_timeout
         if ENABLE_DYNAMIC_GOALS:
-            episode_time = numpy.clip(episode_time * self.difficulty_radius, 10, 50)
+            episode_time = numpy.clip(episode_time * self.difficulty_radius, 10, 150)
         self.episode_deadline = self.time_sec + episode_time
         self.reset_deadline = False
         self.clock_msgs_skipped = 0
